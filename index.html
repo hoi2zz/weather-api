@@ -8,20 +8,41 @@
 </head>
 <body>
 
-  <h1>속초 날씨</h1>
+  <h1>지역별 날씨</h1>
+
+  <select id="city">
+    <option value="속초">속초</option>
+    <option value="서울">서울</option>
+    <option value="부산">부산</option>
+    <option value="제주">제주</option>
+  </select>
+
   <button onclick="getWeather()">날씨 가져오기</button>
 
-  <p id="result">버튼을 눌러주세요.</p>
+  <p id="result">지역을 선택해주세요.</p>
 
   <script>
+    const cities = {
+      속초: { lat: 38.207, lon: 128.591 },
+      서울: { lat: 37.5665, lon: 126.9780 },
+      부산: { lat: 35.1796, lon: 129.0756 },
+      제주: { lat: 33.4996, lon: 126.5312 }
+    };
+
     async function getWeather() {
-      const url = "https://api.open-meteo.com/v1/forecast?latitude=38.207&longitude=128.591&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=Asia%2FSeoul";
+
+      const city = document.getElementById("city").value;
+      const lat = cities[city].lat;
+      const lon = cities[city].lon;
+
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&timezone=Asia%2FSeoul`;
 
       const result = document.getElementById("result");
       result.innerText = "불러오는 중...";
 
       try {
         const response = await fetch(url);
+
         if (!response.ok) {
           throw new Error("API 요청 실패");
         }
@@ -33,6 +54,7 @@
         const wind = data.current.wind_speed_10m;
 
         result.innerText =
+          city + " 날씨\n\n" +
           "기온: " + temp + "°C\n" +
           "습도: " + humidity + "%\n" +
           "풍속: " + wind + "km/h";
